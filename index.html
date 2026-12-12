@@ -3,182 +3,213 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14212b">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Stubai">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-
 <title>Stubai Classic coach</title>
-<meta name="claude:search" content="A 29-week trail running coach that builds toward a 31 km mountain race with 2,300 m of climbing, following an aerobic-base-first uphill training method. A ridge-shaped chart shows weekly hours by phase; each week lists its runs, hikes and strength sessions with heart-rate targets. A button reviews last week's watch data and pushes the adapted week to Garmin Connect.">
+<meta name="claude:search" content="A phone-first trail running coach app for a 31 km mountain race with 2,300 m of climbing, built on an aerobic-base-first uphill training method. A bottom tab bar switches between today's workouts, the week, the 29-week plan chart and settings. Each workout has a switch that adds it to or removes it from Garmin Connect, and a button reviews last week's watch data and pushes the adapted week.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f3f6f7,#0e1419);--ink:light-dark(#121a20,#e7eef1);--mut:light-dark(#53626c,#93a3ad);
---card:light-dark(#fff,#16202766);--line:light-dark(#d5dde1,#26343d);
---rock:#14212b;--ice:#d8ecf2;--red:#d7262e;
---tr:#8aa4b3;--ba:#3f7d96;--sp:#d7262e;--ta:#e7a33c;}
+--card:light-dark(#fff,#16202b);--line:light-dark(#d5dde1,#26343d);--chip:light-dark(#eef3f5,#1d2a33);
+--rock:#14212b;--red:#d7262e;--ok:light-dark(#1f7a3a,#6fd38a);
+--tr:#8aa4b3;--ba:#3f7d96;--sp:#d7262e;--ta:#e7a33c;
+--top:calc(56px + env(safe-area-inset-top));--nav:calc(64px + env(safe-area-inset-bottom))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;line-height:1.05;margin:0}
-h1{font-size:clamp(36px,6vw,52px)}h2{font-size:clamp(26px,3.6vw,34px)}h3{font-size:22px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
-header{background:var(--rock);color:#eef5f8;padding:28px 0 0}
-header .top{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:flex-end;justify-content:space-between}
-header p{margin:6px 0 0;color:#b8c8d1;max-width:62ch}
-.facts{display:flex;flex-wrap:wrap;gap:8px 28px}
-.fact b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif;color:#fff}
-.fact span{font-size:13px;color:#9fb2bd}
-.fact.hot b{color:#ff6b6f}
-/* ridge */
-.ridge{position:relative;margin-top:26px;height:clamp(190px,30vh,300px);display:grid;grid-template-columns:repeat(29,minmax(0,1fr));gap:3px;align-items:end}
-.ridge button{all:unset;cursor:pointer;height:100%;display:flex;align-items:flex-end;position:relative}
-.ridge button i{display:block;width:100%;border-radius:3px 3px 0 0;background:var(--c);opacity:.9;transition:opacity .15s}
-.ridge button.rec i{opacity:.5}
-.ridge button:hover i,.ridge button:focus-visible i{opacity:1;outline:2px solid #fff}
-.ridge button.sel i{outline:3px solid #fff;opacity:1}
-.ridge button.now::after{content:"";position:absolute;left:50%;bottom:-12px;width:8px;height:8px;margin-left:-4px;background:#fff;border-radius:50%}
-.ridge .flag{position:absolute;right:0;top:-6px;font:700 15px "Barlow Condensed",sans-serif;color:#ff6b6f;text-align:right}
-.phases{display:grid;grid-template-columns:repeat(29,minmax(0,1fr));gap:3px;margin-top:18px;padding-bottom:18px;font-size:13px;color:#b8c8d1}
-.phases div{border-top:3px solid var(--c);padding-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.legend-note{font-size:13px;color:#9fb2bd;padding-bottom:22px}
-/* week */
-main{padding:32px 0 56px}
-.weekhead{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
-.weekhead .nav{display:flex;gap:8px}
-button.b{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+h2{font-size:30px}h3{font-size:21px}
+a{color:inherit}
+.small{font-size:13px;color:var(--mut)}
+/* app bar */
+.bar{position:fixed;inset:0 0 auto 0;z-index:10;height:var(--top);padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));
+ background:var(--rock);color:#eef5f8;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar h1{font-size:26px}
+.bar .cd{font:700 22px/1 "Barlow Condensed",sans-serif;color:#ff6b6f;white-space:nowrap}
+.bar .cd span{font:500 13px Inter,sans-serif;color:#9fb2bd;margin-left:4px}
+/* views */
+main{padding:calc(var(--top) + 16px) max(16px,env(safe-area-inset-right)) calc(var(--nav) + 24px) max(16px,env(safe-area-inset-left));max-width:760px;margin:0 auto}
+.view[hidden]{display:none}
+.lead{margin:0 0 14px}
+.lead h2{margin-bottom:2px}
+/* bottom nav */
+nav.tabs{position:fixed;inset:auto 0 0 0;z-index:10;height:var(--nav);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+ background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:var(--mut);font-size:12px;font-weight:600;min-height:44px}
+nav.tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs a[aria-current=page]{color:var(--red)}
+nav.tabs a[aria-current=page] svg{stroke-width:2.6}
+nav.tabs a:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+/* buttons, inputs */
+button.b{font:600 16px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button.b:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 button.go{background:var(--red);border-color:var(--red);color:#fff}
 button.b:disabled{opacity:.55;cursor:wait}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:18px 0}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.kpi b{display:block;font:700 30px/1.05 "Barlow Condensed",sans-serif}
-.kpi span{font-size:13px;color:var(--mut)}
-.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:start}
-@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
-.day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px}
-.day .d{font:700 26px/1 "Barlow Condensed",sans-serif}
-.day .d small{display:block;font:500 13px Inter,sans-serif;color:var(--mut);margin-top:4px}
-.day h3{font-size:21px;margin-bottom:4px}
-.day.race{border-color:var(--red);border-width:2px}
-.day.strength h3{color:var(--ba)}
-.day p{margin:6px 0 0;color:var(--mut);font-size:15px}
-.steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:14px}
-.steps span{background:light-dark(#eef3f5,#1d2a33);border-radius:6px;padding:3px 8px}
-.steps span.hr{background:light-dark(#fde5e6,#3a1b1e)}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
-.panel h3{margin-bottom:8px}
-.notes{margin:0;padding-left:18px}.notes li{margin:4px 0}
-#log{font-size:14px;color:var(--mut);margin-top:10px;min-height:1.5em}
-#log .ok{color:light-dark(#1f7a3a,#6fd38a)}#log .err{color:var(--red)}
 label{display:block;font-size:14px;color:var(--mut);margin-top:10px}
 input{font:16px Inter,sans-serif;width:100%;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 input:focus-visible{outline:3px solid var(--red)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+/* cards */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.panel h3{margin-bottom:6px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px}
+@media(min-width:620px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font:700 26px/1.05 "Barlow Condensed",sans-serif}
+.kpi span{font-size:13px;color:var(--mut)}
+.day{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;display:grid;grid-template-columns:46px minmax(0,1fr);gap:4px 12px}
+.day .d{font:700 24px/1 "Barlow Condensed",sans-serif}
+.day .d small{display:block;font:500 12px Inter,sans-serif;color:var(--mut);margin-top:4px}
+.day h3{font-size:20px}
+.day .hd{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.day.race{border-color:var(--red);border-width:2px}
+.day.strength h3{color:var(--ba)}
+.day.today{box-shadow:inset 4px 0 0 var(--red)}
+.day details{margin-top:6px;color:var(--mut);font-size:14px}
+.day summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+.day details p{margin:4px 0 0}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:14px}
+.steps span{background:var(--chip);border-radius:6px;padding:3px 8px}
+.steps span.hr{background:light-dark(#fde5e6,#3a1b1e)}
+/* garmin switch */
+.sw{all:unset;flex:none;display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:12px;font-weight:600;color:var(--mut)}
+.sw i{position:relative;width:46px;height:28px;border-radius:14px;background:var(--line);transition:background .15s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .15s}
+.sw[aria-checked=true]{color:var(--ok)}
+.sw[aria-checked=true] i{background:var(--ok)}
+.sw[aria-checked=true] i::after{transform:translateX(18px)}
+.sw[aria-busy=true] i{opacity:.5}.sw[aria-busy=true] i::after{animation:pulse .8s infinite alternate}
+.sw:disabled,.sw[aria-disabled=true]{cursor:default;opacity:.55}
+.sw:focus-visible i{outline:3px solid var(--red);outline-offset:2px}
+@keyframes pulse{to{opacity:.4}}
+.gmsg{grid-column:2;font-size:13px;margin:4px 0 0}
+.gmsg.err{color:var(--red)}.gmsg.ok{color:var(--ok)}
+/* week nav */
+.wnav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;margin-bottom:12px}
+.wnav .b{padding:0}
+.wnav div{text-align:center}
+.wnav h2{font-size:26px}
+#log{font-size:14px;color:var(--mut);margin-top:10px}
+#log .ok{color:var(--ok)}#log .err{color:var(--red)}
+.notes{margin:0;padding-left:18px}.notes li{margin:4px 0}
+/* plan */
+.hero{background:var(--rock);color:#eef5f8;border-radius:16px;padding:16px;margin-bottom:14px}
+.hero p{margin:4px 0 0;color:#b8c8d1;font-size:15px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
+.fact b{display:block;font:700 28px/1 "Barlow Condensed",sans-serif;color:#fff}
+.fact span{font-size:12px;color:#9fb2bd}
+.fact.hot b{color:#ff6b6f}
+.ridge{position:relative;margin-top:22px;height:clamp(150px,28vh,240px);display:grid;grid-template-columns:repeat(29,minmax(0,1fr));gap:2px;align-items:end}
+.ridge button{all:unset;cursor:pointer;height:100%;display:flex;align-items:flex-end;position:relative}
+.ridge button i{display:block;width:100%;border-radius:3px 3px 0 0;background:var(--c);opacity:.9}
+.ridge button.rec i{opacity:.5}
+.ridge button:focus-visible i{opacity:1;outline:2px solid #fff}
+.ridge button.sel i{outline:2px solid #fff;opacity:1}
+.ridge button.now::after{content:"";position:absolute;left:50%;bottom:-10px;width:6px;height:6px;margin-left:-3px;background:#fff;border-radius:50%}
+.ridge .flag{position:absolute;right:0;top:-18px;font:700 14px "Barlow Condensed",sans-serif;color:#ff6b6f}
+.phases{display:grid;grid-template-columns:repeat(29,minmax(0,1fr));gap:2px;margin-top:16px;font-size:11px;color:#b8c8d1}
+.phases div{border-top:3px solid var(--c);padding-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr div{padding:10px 0;border-bottom:1px solid var(--line)}
+.pr div:last-child{border:0}
+.pr b{display:block;font:700 20px/1.1 "Barlow Condensed",sans-serif;margin-bottom:2px}
+.pr p{margin:0;color:var(--mut);font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
 th{font-weight:600;color:var(--mut);font-size:13px}
 .zdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
-.method{background:var(--rock);color:#e6eef2;padding:40px 0 48px}
-.method h2{color:#fff;margin-bottom:18px}
-.pr{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px}
-.pr div b{display:block;font:700 22px/1.1 "Barlow Condensed",sans-serif;color:#fff;margin-bottom:4px}
-.pr div p{margin:0;color:#b8c8d1;font-size:15px}
-.small{font-size:13px;color:var(--mut)}
-a{color:inherit}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-/* phone */
-header{padding-top:calc(28px + env(safe-area-inset-top))}
-.wrap{padding-left:max(clamp(16px,3vw,32px),env(safe-area-inset-left));padding-right:max(clamp(16px,3vw,32px),env(safe-area-inset-right))}
-@media(max-width:600px){
- header .top>div:first-child{padding-right:44px}
- h1{font-size:32px}header p{font-size:15px}
- .fact b{font-size:28px}.facts{gap:6px 20px}
- .ridge{gap:2px;height:170px}.phases{gap:2px;font-size:11px}
- .weekhead .nav{width:100%}.weekhead .nav .b{flex:1;padding:0 8px;white-space:nowrap}
- .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi b{font-size:26px}
- .day{grid-template-columns:48px minmax(0,1fr);padding:14px;gap:10px}.day h3{font-size:19px}
- main{padding:20px 0 calc(40px + env(safe-area-inset-bottom))}
- .method{padding:28px 0 calc(36px + env(safe-area-inset-bottom))}
-}
+.empty{text-align:center;padding:22px 16px}
+.empty b{display:block;font:700 26px/1.1 "Barlow Condensed",sans-serif;margin-bottom:4px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <div class="top">
-      <div>
-        <h1>Stubai Classic: 29 weeks to the start line</h1>
-        <p>31 km, +2,300 m, cutoff 7:30. Neustift im Stubaital, Sat 3 July 2027. An aerobic base built on the treadmill and in the gym through 7 March, then trails.</p>
-      </div>
-      <div class="facts" id="facts"></div>
-    </div>
-    <div class="ridge" id="ridge" aria-label="Weekly training hours, one bar per week"><div class="flag">Race ▲</div></div>
-    <div class="phases" id="phases"></div>
-    <div class="legend-note">Bar height = weekly hours. Faded bars = recovery weeks. Dot = this week. Click a bar to open that week.</div>
-  </div>
+<header class="bar">
+  <h1>Stubai Classic</h1>
+  <div class="cd" id="cd"></div>
 </header>
 
-<main class="wrap">
-  <div class="weekhead">
-    <h2 id="wtitle">Week</h2>
-    <div class="nav">
+<main>
+  <section class="view" id="v-today" aria-labelledby="t-today">
+    <div class="lead"><h2 id="t-today">Today</h2><div class="small" id="tdate"></div></div>
+    <div id="tdays"></div>
+    <h3 style="margin:18px 0 8px">Up next</h3>
+    <div id="tnext"></div>
+  </section>
+
+  <section class="view" id="v-week" hidden aria-labelledby="wtitle">
+    <div class="wnav">
       <button class="b" id="prev" aria-label="Previous week">←</button>
-      <button class="b" id="today">This week</button>
+      <div><h2 id="wtitle">Week</h2><div class="small" id="wsub"></div></div>
       <button class="b" id="next" aria-label="Next week">→</button>
     </div>
-  </div>
-  <div class="kpis" id="kpis"></div>
-  <div class="grid">
-    <section id="days"></section>
-    <aside>
-      <div class="panel">
-        <h3>Update Garmin</h3>
-        <p class="small" style="margin:0">Every Monday: reads last week's activities and any races booked in your Garmin calendar, adapts this week's load, removes this week's old coach workouts (named "UA W…") and schedules the new ones.</p>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
-          <button class="b go" id="sync">Update Garmin</button>
-          <button class="b" id="review">Review only</button>
-        </div>
-        <div id="log" aria-live="polite"></div>
+    <div class="kpis" id="kpis"></div>
+    <div id="days"></div>
+    <p class="small">Mon, Wed, Fri: rest or easy walking. Strength comes after the run on the same day, so rest days stay restful. The switch on each workout adds it to Garmin Connect or removes it.</p>
+    <div class="panel">
+      <h3>Update the whole week</h3>
+      <p class="small" style="margin:0">Every Monday: reads last week's activities and any races booked in your Garmin calendar, adapts this week's load, replaces this week's coach workouts (named "UA W…") and schedules the new ones.</p>
+      <div class="row">
+        <button class="b go" id="sync">Update Garmin</button>
+        <button class="b" id="review">Review only</button>
+        <button class="b" id="today">This week</button>
       </div>
-      <div class="panel">
-        <h3>Coach notes for this week</h3>
-        <ul class="notes" id="notes"></ul>
-      </div>
-      <div class="panel">
-        <h3>Your zones</h3>
-        <p class="small" style="margin:0">From your own tests: AeT from the drift test, LT from the 30′ time trial. Saved, so every update uses them.</p>
-        <div class="two">
-          <div><label for="aet">AeT (bpm)</label><input id="aet" type="number" inputmode="numeric" min="100" max="200"></div>
-          <div><label for="lt">LT (bpm), blank if untested</label><input id="lt" type="number" inputmode="numeric" min="100" max="210"></div>
-        </div>
-        <button class="b" id="savez" style="margin-top:10px">Save zones</button>
-        <span class="small" id="zmsg"></span>
-        <table style="margin-top:12px"><thead><tr><th>Zone</th><th>bpm</th><th>Use</th></tr></thead><tbody id="ztab"></tbody></table>
-        <p class="small" id="zgap"></p>
-      </div>
-    </aside>
-  </div>
-</main>
+      <div id="log" aria-live="polite"></div>
+    </div>
+    <div class="panel">
+      <h3>Coach notes</h3>
+      <ul class="notes" id="notes"></ul>
+    </div>
+  </section>
 
-<section class="method">
-  <div class="wrap">
-    <h2>How this plan follows Training for the Uphill Athlete</h2>
-    <div class="pr">
+  <section class="view" id="v-plan" hidden aria-labelledby="t-plan">
+    <div class="hero">
+      <h2 id="t-plan">29 weeks to the start line</h2>
+      <p>31 km, +2,300 m, cutoff 7:30. Neustift im Stubaital, Sat 3 July 2027. Aerobic base on the treadmill and in the gym through 7 March, then trails.</p>
+      <div class="facts" id="facts"></div>
+      <div class="ridge" id="ridge" aria-label="Weekly training hours, one bar per week"><div class="flag">Race ▲</div></div>
+      <div class="phases" id="phases"></div>
+      <p class="small" style="color:#9fb2bd;margin-top:14px">Bar height = weekly hours. Faded = recovery week. Dot = this week. Tap a bar to open that week.</p>
+    </div>
+    <div class="panel pr">
+      <h3>How this plan follows Training for the Uphill Athlete</h3>
       <div><b>Aerobic base first</b><p>Most of your time is below AeT. Your Nov 8 treadmill run held 135–142 bpm for 105′ with no drift, so AeT starts at 143 until the week-2 drift test confirms it.</p></div>
       <div><b>Fix the aerobic deficiency</b><p>If AeT is more than 10% below LT, Zone 3 stays out and the gap closes with easy volume. Z3 tempo only joins in late base once the gap is ≤10%.</p></div>
       <div><b>Load that grows slowly</b><p>Hours rise ≤10% a week in 3-week builds, then a recovery week, from 2.5 h to a 6.75 h peak in late May.</p></div>
       <div><b>Hill sprints, then muscular endurance</b><p>Hill sprints and general strength first, a weighted ME gym circuit from late January, then weighted uphill ME and Z4 uphill intervals in the specific phase.</p></div>
       <div><b>Vertical is a training load</b><p>Incline hiking on the treadmill gives cheap climbing in winter. Weekly climbing builds to 3,200 m, more than the race's 2,300 m.</p></div>
       <div><b>Periods built back from race day</b><p>Transition (2 wk) → Base (16) → Specific (9) → Taper → Race. A race added to your Garmin calendar is slotted in automatically.</p></div>
+      <p class="small" style="margin-top:10px">Built from the book's published principles. Heart-rate targets are rounded estimates, so trust breathing and feel when they disagree.</p>
     </div>
-    <p class="small" style="color:#9fb2bd;margin-top:22px">Built from the book's published principles: the PDF on file contained only a preview. Heart-rate targets are rounded estimates, so trust breathing and feel when they disagree.</p>
-  </div>
-</section>
+  </section>
+
+  <section class="view" id="v-setup" hidden aria-labelledby="t-setup">
+    <div class="lead"><h2 id="t-setup">Settings</h2></div>
+    <div class="panel">
+      <h3>Your zones</h3>
+      <p class="small" style="margin:0">From your own tests: AeT from the drift test, LT from the 30′ time trial. Saved, so every workout uses them.</p>
+      <div class="two">
+        <div><label for="aet">AeT (bpm)</label><input id="aet" type="number" inputmode="numeric" min="100" max="200"></div>
+        <div><label for="lt">LT (bpm), blank if untested</label><input id="lt" type="number" inputmode="numeric" min="100" max="210"></div>
+      </div>
+      <button class="b" id="savez" style="margin-top:10px">Save zones</button>
+      <span class="small" id="zmsg"></span>
+      <table style="margin-top:12px"><thead><tr><th>Zone</th><th>bpm</th><th>Use</th></tr></thead><tbody id="ztab"></tbody></table>
+      <p class="small" id="zgap"></p>
+    </div>
+    <div class="panel" id="gconn">
+      <h3>Garmin connection</h3>
+      <p class="small" id="gstat" style="margin:0">Uses your Garmin connector on claude.ai. Each workout's switch shows what is on your Garmin calendar right now.</p>
+      <div class="row"><button class="b" id="grefresh">Refresh from Garmin</button></div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Sections">
+  <a href="#today" data-v="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Today</a>
+  <a href="#week" data-v="week"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h2M11 13h2M15 13h2M7 17h2M11 17h2"/></svg>Week</a>
+  <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24"><path d="M2 20l6-10 4 6 3-4 7 8z"/><path d="M15 5l2-2 2 2"/></svg>Plan</a>
+  <a href="#setup" data-v="setup"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Settings</a>
+</nav>
 
 <script src="engine.js"></script>
 <script>
@@ -194,11 +225,77 @@ let S = Object.assign({}, C.DEFAULTS);
 let sel = nowIdx;
 const adj = {};             // week index -> {f, notes, races}
 let upcoming = null;        // races found in the Garmin calendar
+const G = {};               // week index -> {st:'loading'|'ok'|'err', items:[scheduled coach workouts], err}
+const busy = {};            // session key -> true while a switch call runs
+const gmsg = {};            // session key -> {t, cls}
 
 const fmtD = s => C.parse(s).toLocaleDateString('en-GB', {day:'numeric', month:'short'});
+const fmtLong = s => C.parse(s).toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'});
 const mm = m => m >= 60 ? `${Math.floor(m/60)}h${String(Math.round(m%60)).padStart(2,'0')}` : `${Math.round(m)}′`;
+const keyOf = s => `${s.date}|${s.kind}`;
+const sportOf = s => s.kind === 'strength' ? 'strength_training' : 'running';
 
-function drawRidge() {
+// ---------- routing ----------
+const VIEWS = ['today', 'week', 'plan', 'setup'];
+function route() {
+  const h = location.hash.slice(1);
+  const v = VIEWS.includes(h) ? h : 'today';
+  VIEWS.forEach(x => { $('v-' + x).hidden = x !== v; });
+  document.querySelectorAll('nav.tabs a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  window.scrollTo(0, 0);
+  if (v === 'today') ensureG(nowIdx), ensureG(Math.min(C.WEEKS.length - 1, nowIdx + 1));
+  if (v === 'week') ensureG(sel);
+}
+function go(v) { if (location.hash !== '#' + v) location.hash = v; else route(); }
+
+// ---------- rendering ----------
+function stepText(st) {
+  if (st.rep) return `${st.rep}× (${st.steps.map(stepText).join(' / ')})`;
+  const m = st.s / 60;
+  const t = m < 1 ? `${Math.round(st.s)}″` : `${Math.round(m*10)/10}′`;
+  return `${t} ${st.d}${st.hr ? ` · ${st.hr[0]}–${st.hr[1]}` : ''}`;
+}
+
+function match(i, s) {
+  const g = G[i];
+  if (!g || g.st !== 'ok') return null;
+  const pre = `${C.PREFIX}${C.WEEKS[i].n} · ${s.day} · `;
+  return g.items.find(x => x.date === s.date && x.sport === sportOf(s) && String(x.name || '').startsWith(pre)) || null;
+}
+
+function switchHtml(i, s) {
+  if (s.kind === 'race') return '';
+  const k = keyOf(s), g = G[i], m = match(i, s);
+  let on = !!m, dis = false, lab = 'On Garmin';
+  if (busy[k]) lab = on ? 'Removing…' : 'Adding…';
+  else if (!g || g.st === 'loading') { dis = true; lab = 'Checking…'; }
+  else if (g.st === 'err') { dis = true; lab = 'Garmin ?'; }
+  else if (m && m.completed) { dis = true; lab = 'Done'; }
+  else if (!m && s.date < today) { dis = true; lab = 'Past'; }
+  return `<button class="sw" role="switch" aria-checked="${on}" ${busy[k] ? 'aria-busy="true"' : ''} ${dis || busy[k] ? 'aria-disabled="true"' : ''} data-w="${i}" data-k="${esc(k)}" aria-label="${esc(s.name)} on Garmin Connect"><span>${lab}</span><i></i></button>`;
+}
+
+function dayCard(i, s, opts) {
+  const title = s.kind === 'race' ? s.name : s.name.replace(/^UA W\d+ · \w+ · /, '').replace(/ \d+′$/, '');
+  const body = s.kind === 'strength'
+    ? `<div class="steps">${s.items.map(it => `<span>${it.sets}× ${it.reps ? it.reps + ' ' : it.secs + '″ '}${esc(it.d)}</span>`).join('')}</div>`
+    : `<div class="steps">${(s.steps || []).filter(x => x.rep || x.s > 0).map(x => `<span class="${x.hr ? 'hr' : ''}">${esc(stepText(x))}</span>`).join('')}</div>`;
+  const msg = gmsg[keyOf(s)];
+  const dl = opts && opts.week ? `W${C.WEEKS[i].n} · ` : '';
+  return `<article class="day ${s.kind}${s.date === today ? ' today' : ''}">
+    <div class="d">${s.day}<small>${dl}${fmtD(s.date)}</small></div>
+    <div><div class="hd"><h3>${esc(title)}${s.mins ? ` · ${mm(s.mins)}` : ''}</h3>${switchHtml(i, s)}</div>${body}
+    ${s.why ? `<details><summary>Why</summary><p>${esc(s.why)}</p></details>` : ''}</div>
+    ${msg ? `<p class="gmsg ${msg.cls || ''}" role="status">${esc(msg.t)}</p>` : ''}
+  </article>`;
+}
+
+function drawHead() {
+  const days = Math.round((C.parse(C.RACE.date) - C.parse(today)) / 864e5);
+  $('cd').innerHTML = `${days}<span>days to go</span>`;
+}
+
+function drawPlan() {
   const max = Math.max(...C.WEEKS.map(w => w.h));
   const r = $('ridge'), flag = r.querySelector('.flag');
   r.innerHTML = C.WEEKS.map(w => `<button data-i="${w.i}" class="${w.rec?'rec ':''}${w.i===sel?'sel ':''}${w.i===nowIdx?'now':''}" style="--c:${PH[w.ph]}" aria-label="Week ${w.n}, ${w.ph}, ${w.h} hours"><i style="height:${(w.h/max*100).toFixed(1)}%"></i></button>`).join('');
@@ -210,36 +307,37 @@ function drawRidge() {
     .map(([b, s, h]) => `<div class="fact${h?' hot':''}"><b>${esc(b)}</b><span>${s}</span></div>`).join('');
 }
 
-function stepText(st) {
-  if (st.rep) return `${st.rep}× (${st.steps.map(stepText).join(' / ')})`;
-  const m = st.s / 60;
-  const t = m < 1 ? `${Math.round(st.s)}″` : `${Math.round(m*10)/10}′`;
-  return `${t} ${st.d}${st.hr ? ` · ${st.hr[0]}–${st.hr[1]}` : ''}`;
+function drawToday() {
+  $('tdate').textContent = fmtLong(today) + (today < C.START ? ` · plan starts ${fmtLong(C.START)}` : ` · week ${C.WEEKS[nowIdx].n}, ${C.WEEKS[nowIdx].ph}`);
+  const ss = C.sessions(nowIdx, S, adj[nowIdx] || {});
+  const tod = ss.filter(s => s.date === today);
+  $('tdays').innerHTML = tod.length ? tod.map(s => dayCard(nowIdx, s)).join('')
+    : `<div class="panel empty"><b>${today < C.START ? 'Before the plan starts' : 'Rest day'}</b><span class="small">${today < C.START ? 'Easy walks only. Week 1 opens on Tuesday.' : 'Rest or easy walking. Sleep well: tomorrow counts more.'}</span></div>`;
+  const next = [];
+  for (let i = nowIdx; i < C.WEEKS.length && next.length < 3; i++) {
+    C.sessions(i, S, adj[i] || {}).filter(s => s.date > today && s.kind !== 'strength').forEach(s => { if (next.length < 3) next.push([i, s]); });
+  }
+  $('tnext').innerHTML = next.map(([i, s]) => dayCard(i, s, {week: 1})).join('');
 }
 
 function drawWeek() {
   const w = C.WEEKS[sel], a = adj[sel] || {};
   const ss = C.sessions(sel, S, a);
   const end = C.addDays(C.weekStart(sel), 6);
-  $('wtitle').textContent = `Week ${w.n} · ${fmtD(C.weekStart(sel))}–${fmtD(end)} · ${w.ph}${w.rec ? ' (recovery)' : ''}`;
+  $('wtitle').textContent = `Week ${w.n} · ${w.ph}${w.rec ? ' (recovery)' : ''}`;
+  $('wsub').textContent = `${fmtD(C.weekStart(sel))}–${fmtD(end)}${sel === nowIdx ? ' · this week' : ''}`;
   const runMin = ss.filter(s => s.kind === 'run').reduce((x, s) => x + s.mins, 0);
   const str = ss.filter(s => s.kind === 'strength').length;
   $('kpis').innerHTML = [[mm(runMin), 'running & hiking' + (a.f && a.f !== 1 ? ` (×${a.f})` : '')], [`${w.vert} m`, 'climbing target'],
-    [str, 'strength sessions'], [w.mode === 'gym' ? 'Treadmill + gym' : 'Trails', 'terrain']]
+    [str, 'strength sessions'], [w.mode === 'gym' ? 'Gym' : 'Trails', w.mode === 'gym' ? 'treadmill + gym' : 'terrain']]
     .map(([b, s]) => `<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
-  $('days').innerHTML = ss.map(s => {
-    const title = s.name.replace(/^UA W\d+ · \w+ · /, '').replace(/ \d+′$/, '');
-    const body = s.kind === 'strength'
-      ? `<div class="steps">${s.items.map(it => `<span>${it.sets}× ${it.reps ? it.reps + ' ' : it.secs + '″ '}${esc(it.d)}</span>`).join('')}</div>`
-      : `<div class="steps">${s.steps.filter(x => x.rep || x.s > 0).map(x => `<span class="${x.hr ? 'hr' : ''}">${esc(stepText(x))}</span>`).join('')}</div>`;
-    return `<article class="day ${s.kind}"><div class="d">${s.day}<small>${fmtD(s.date)}</small></div><div><h3>${esc(title)}${s.mins ? ` · ${mm(s.mins)}` : ''}</h3>${body}<p>${esc(s.why)}</p></div></article>`;
-  }).join('') + `<p class="small">Mon, Wed, Fri: rest or easy walking. Strength comes after the run on the same day, so rest days stay restful.</p>`;
+  $('days').innerHTML = ss.map(s => dayCard(sel, s)).join('');
   const notes = (a.notes || ['Press “Review only” to compare last week\'s Garmin log with the plan.']).slice();
   if (upcoming) notes.push(upcoming.length ? 'Races in your Garmin calendar: ' + upcoming.map(r => `${r.name} (${fmtD(r.date)})`).join(', ') + '.' : 'No races booked in your Garmin calendar yet. Add the Stubai Classic (and any tune-up races) there and they\'ll be picked up here.');
   if (w.mode === 'gym' && sel >= 10 && sel <= 11) notes.push('Trails start on 8 March. Begin scouting Pöstlingberg and Mühlviertel routes with 150–300 m climbs.');
   $('notes').innerHTML = notes.map(n => `<li>${esc(n)}</li>`).join('');
   $('sync').textContent = `Update Garmin · week ${w.n}`;
-  drawZones();
+  $('prev').disabled = sel === 0; $('next').disabled = sel === C.WEEKS.length - 1;
 }
 
 function drawZones() {
@@ -253,22 +351,98 @@ function drawZones() {
     : `LT not tested yet (estimated at ${S.ltEst} bpm). The 30′ test is in weeks 6 and 18.`;
 }
 
-function draw() { drawRidge(); drawWeek(); }
+function draw() { drawHead(); drawToday(); drawWeek(); drawPlan(); drawZones(); }
 
-// --- Garmin via the viewer's connector ---
+// ---------- Garmin via the viewer's connector ----------
 let mcpP = null;
 async function garmin(tool, input) {
   mcpP = mcpP || window.claude?.use?.('mcp');
   const m = await mcpP;
-  if (!m) { if (window.CoachRemote && window.CoachRemote.ready()) return window.CoachRemote.call(tool, input); throw new Error('Garmin is not set up on this page. Tap ⚙ Settings and add your Claude API key and Garmin server, or open the page on claude.ai.'); }
+  if (!m) throw new Error('The Garmin connector is not available here. Open this page on claude.ai with the Garmin connector connected.');
   const srv = await m.server(SERVER);
   let p = await srv[tool](input);
   if (p && p.payload !== undefined) p = p.payload;
   if (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) { /* plain text */ } }
   return p;
 }
+function errText(e) {
+  const code = e && e.code;
+  return {
+    needs_reauth: 'Your Garmin connector needs reconnecting: claude.ai → Settings → Connectors.',
+    server_not_connected: 'The Garmin connector isn\'t connected. Check claude.ai → Settings → Connectors.',
+    selection_required: 'You have more than one Garmin connector. Choose one in the prompt, then try again.',
+    not_in_manifest: 'Garmin access is turned off for this page. Allow it in the page\'s connector settings.',
+    approval_required: 'This needs your approval. Tap again and choose Allow.',
+    blocked_by_policy: 'This Garmin tool isn\'t available from this page.',
+    server_unavailable: 'Garmin didn\'t answer. Wait a minute and try again.',
+    held_export: e && e.message ? e.message : 'Connectors can\'t run on this copy of the page.',
+    not_granted: 'Connectors aren\'t available in this view. Open the page on claude.ai.',
+    capability_disabled: 'Connectors aren\'t available in this view. Open the page on claude.ai.'
+  }[code] || (e && e.message) || 'Something went wrong talking to Garmin.';
+}
 function log(msg, cls) { const d = document.createElement('div'); d.textContent = msg; if (cls) d.className = cls; $('log').appendChild(d); }
 const evDate = e => (e.date || e.event_date || e.calendar_date || e.start_date || e.start_time || e.startTime || '').slice(0, 10);
+
+// what is on the Garmin calendar, per plan week
+async function loadG(i) {
+  G[i] = {st: 'loading', items: (G[i] && G[i].items) || []};
+  redrawWeekish(i);
+  try {
+    const ws = C.weekStart(i), we = C.addDays(ws, 6);
+    const r = await garmin('get_scheduled_workouts', {start_date: ws, end_date: we});
+    const items = ((r && r.scheduled_workouts) || []).filter(x => String(x.name || '').startsWith(C.PREFIX))
+      .map(x => ({date: String(x.date || '').slice(0, 10), name: x.name, sport: x.sport, completed: !!x.completed,
+        sid: Number(x.scheduled_workout_id), wid: Number(x.workout_id)}));
+    G[i] = {st: 'ok', items};
+    $('gstat').textContent = 'Connected. Each workout\'s switch shows what is on your Garmin calendar right now.';
+  } catch (e) {
+    G[i] = {st: 'err', items: [], err: errText(e)};
+    $('gstat').textContent = errText(e);
+  }
+  redrawWeekish(i);
+}
+function ensureG(i) { if (!G[i] || G[i].st === 'err') loadG(i); }
+function redrawWeekish(i) { if (i === sel) drawWeek(); if (i === nowIdx || i === nowIdx + 1) drawToday(); }
+function findSession(i, k) { return C.sessions(i, S, adj[i] || {}).find(s => keyOf(s) === k); }
+
+async function toggle(i, k) {
+  const s = findSession(i, k);
+  if (!s || busy[k] || !G[i] || G[i].st !== 'ok') return;
+  const m = match(i, s);
+  if (m && m.completed) return;
+  if (!m && s.date < today) return;
+  busy[k] = true; delete gmsg[k]; redrawWeekish(i);
+  try {
+    if (m) {
+      await garmin('unschedule_workout', {scheduled_workout_id: m.sid});
+      G[i].items = G[i].items.filter(x => x.sid !== m.sid);
+      if (!G[i].items.some(x => x.wid === m.wid)) await garmin('delete_workout', {workout_id: m.wid, confirm: true});
+      gmsg[k] = {t: 'Removed from Garmin Connect.', cls: 'ok'};
+    } else {
+      const up = await garmin('upload_workout', {workout_data: C.toGarmin(s)});
+      const wid = Number(up && (up.workout_id || up.workoutId));
+      if (!wid) throw new Error('Garmin did not return a workout id. Nothing was scheduled.');
+      const v = await garmin('validate_workout_structure', {workout_id: wid});
+      const bad = ((v && v.issues) || []).filter(x => x.severity === 'error');
+      if ((v && v.valid === false) || bad.length) {
+        await garmin('delete_workout', {workout_id: wid, confirm: true}).catch(() => {});
+        throw new Error('Garmin flagged the workout as invalid' + (bad[0] ? `: ${bad[0].message}` : '') + '. Nothing was scheduled.');
+      }
+      const r = await garmin('schedule_workout', {workout_id: wid, calendar_date: s.date});
+      const sid = Number(r && r.scheduled_workout_id);
+      G[i].items.push({date: s.date, name: s.name, sport: sportOf(s), completed: false, sid, wid});
+      gmsg[k] = {t: 'On your Garmin calendar. Sync the watch to load it.', cls: 'ok'};
+      if (!sid) setTimeout(() => loadG(i), 4000); // fetch the calendar id so the switch can turn it off
+    }
+  } catch (e) {
+    gmsg[k] = {t: errText(e), cls: 'err'};
+    setTimeout(() => loadG(i), 1500);
+  } finally { delete busy[k]; redrawWeekish(i); }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.sw[data-k]');
+  if (b) toggle(+b.dataset.w, b.dataset.k);
+});
 
 async function review(i) {
   const ws = C.weekStart(i), we = C.addDays(ws, 6);
@@ -291,7 +465,7 @@ async function run(push) {
   const i = sel, w = C.WEEKS[i];
   $('log').textContent = ''; $('sync').disabled = $('review').disabled = true;
   try {
-    await review(i); drawWeek();
+    await review(i); drawWeek(); drawToday();
     if (!push) { log('Review done. Coach notes updated.', 'ok'); return; }
     const ws = C.weekStart(i), we = C.addDays(ws, 6);
     if (we < today) throw new Error('That week is already over. Pick this week or a later one.');
@@ -309,24 +483,14 @@ async function run(push) {
     log(`Done: ${okN} of ${ss.length} workouts are on your Garmin calendar for week ${w.n}. Sync your watch to load them.`, okN === ss.length ? 'ok' : 'err');
     const db = await dbP; if (db) db.doc(`syncs/w${w.n}`).set({at: new Date().toISOString(), f: adj[i].f, count: okN, notes: adj[i].notes}).catch(() => {});
   } catch (e) {
-    const code = e && e.code;
-    const msg = {
-      needs_reauth: 'Your Garmin connector needs reconnecting: claude.ai → Settings → Connectors.',
-      server_not_connected: 'The Garmin connector isn\'t connected. Check claude.ai → Settings → Connectors.',
-      selection_required: 'You have more than one Garmin connector. Choose one in the prompt, then try again.',
-      not_in_manifest: 'Garmin access is turned off for this page. Allow it in the page\'s connector settings.',
-      approval_required: 'This needs your approval. Press the button again and choose Allow.',
-      blocked_by_policy: 'This Garmin tool isn\'t available from this page.',
-      server_unavailable: 'Garmin didn\'t answer. Wait a minute, press “Review only” to check the calendar, then try again.',
-      held_export: e && e.message ? e.message : 'Connectors can\'t run on this copy of the page.',
-      not_granted: 'Connectors aren\'t available in this view. Open the page on claude.ai.',
-      capability_disabled: 'Connectors aren\'t available in this view. Open the page on claude.ai.'
-    }[code];
-    log(msg || (e && e.message) || 'Something went wrong talking to Garmin.', 'err');
-  } finally { $('sync').disabled = $('review').disabled = false; }
+    log(errText(e), 'err');
+  } finally {
+    $('sync').disabled = $('review').disabled = false;
+    if (push) setTimeout(() => loadG(i), 2500);
+  }
 }
 
-// --- saved zones (db) ---
+// ---------- saved zones (db) ----------
 const dbP = Promise.resolve(window.claude?.use?.('db')).catch(() => null);
 dbP.then(async db => {
   if (!db) return;
@@ -342,16 +506,22 @@ $('savez').addEventListener('click', async () => {
   catch (e) { $('zmsg').textContent = ' Could not save, but it\'s applied for this visit.'; }
 });
 
-$('ridge').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) { sel = +b.dataset.i; draw(); } });
-$('prev').addEventListener('click', () => { sel = Math.max(0, sel - 1); draw(); });
-$('next').addEventListener('click', () => { sel = Math.min(C.WEEKS.length - 1, sel + 1); draw(); });
-$('today').addEventListener('click', () => { sel = nowIdx; draw(); });
+function pick(i) { sel = Math.max(0, Math.min(C.WEEKS.length - 1, i)); drawWeek(); drawPlan(); ensureG(sel); }
+$('ridge').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) { pick(+b.dataset.i); go('week'); } });
+$('prev').addEventListener('click', () => pick(sel - 1));
+$('next').addEventListener('click', () => pick(sel + 1));
+$('today').addEventListener('click', () => pick(nowIdx));
 $('sync').addEventListener('click', () => run(true));
 $('review').addEventListener('click', () => run(false));
-document.addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'ArrowLeft') $('prev').click(); if (e.key === 'ArrowRight') $('next').click(); });
+$('grefresh').addEventListener('click', () => { Object.keys(G).forEach(k => delete G[k]); route(); });
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || $('v-week').hidden) return;
+  if (e.key === 'ArrowLeft') pick(sel - 1); if (e.key === 'ArrowRight') pick(sel + 1);
+});
+window.addEventListener('hashchange', route);
 draw();
+route();
 }
 </script>
-<script src="pwa.js"></script>
 </body>
 </html>
