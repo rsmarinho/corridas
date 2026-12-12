@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stubai Classic coach</title>
-<meta name="claude:search" content="A phone-first trail running coach app for a 31 km mountain race with 2,300 m of climbing, built on an aerobic-base-first uphill training method. A bottom tab bar switches between today's workouts, the week, the 29-week plan chart and settings. Each workout has a switch that adds it to or removes it from Garmin Connect, and a button reviews last week's watch data and pushes the adapted week.">
+<meta name="claude:search" content="A phone-first trail running coach app for a 31 km mountain race with 2,300 m of climbing, built on an aerobic-base-first uphill training method. It opens on the 29-week plan chart, and a bottom tab bar switches to today's workouts, the week and settings. Each workout has a switch that adds it to or removes it from Garmin Connect, and a button reviews last week's watch data and pushes the adapted week.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -129,7 +129,7 @@ th{font-weight:600;color:var(--mut);font-size:13px}
 </header>
 
 <main>
-  <section class="view" id="v-today" aria-labelledby="t-today">
+  <section class="view" id="v-today" hidden aria-labelledby="t-today">
     <div class="lead"><h2 id="t-today">Today</h2><div class="small" id="tdate"></div></div>
     <div id="tdays"></div>
     <h3 style="margin:18px 0 8px">Up next</h3>
@@ -161,7 +161,7 @@ th{font-weight:600;color:var(--mut);font-size:13px}
     </div>
   </section>
 
-  <section class="view" id="v-plan" hidden aria-labelledby="t-plan">
+  <section class="view" id="v-plan" aria-labelledby="t-plan">
     <div class="hero">
       <h2 id="t-plan">29 weeks to the start line</h2>
       <p>31 km, +2,300 m, cutoff 7:30. Neustift im Stubaital, Sat 3 July 2027. Aerobic base on the treadmill and in the gym through 7 March, then trails.</p>
@@ -239,7 +239,7 @@ const sportOf = s => s.kind === 'strength' ? 'strength_training' : 'running';
 const VIEWS = ['today', 'week', 'plan', 'setup'];
 function route() {
   const h = location.hash.slice(1);
-  const v = VIEWS.includes(h) ? h : 'today';
+  const v = VIEWS.includes(h) ? h : 'plan';
   VIEWS.forEach(x => { $('v-' + x).hidden = x !== v; });
   document.querySelectorAll('nav.tabs a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   window.scrollTo(0, 0);
